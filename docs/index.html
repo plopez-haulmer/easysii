@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Tu API del SII, con permisos de AndCo</title>
+<style>
+:root{--ink:#1a2433;--soft:#566274;--line:#dbe2ea;--bg:#f7f9fc;--card:#fff;--api:#0f766e;--andco:#1a2433;--app:#9a3412}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main,header.top,footer{max-width:1080px;margin:0 auto;padding:0 24px}
+header.top{padding-top:72px;padding-bottom:24px}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.1;letter-spacing:-.02em;margin:0 0 18px;max-width:18ch;text-wrap:balance}
+h2{font-size:30px;line-height:1.2;letter-spacing:-.015em;margin:0 0 12px}
+h3{font-size:21px;margin:44px 0 6px}h4{font-size:18px;margin:10px 0 4px}
+p{margin:0 0 14px;max-width:66ch}.lead{font-size:20px;color:var(--soft)}
+section{padding:52px 0;border-top:1px solid var(--line)}
+a{color:inherit;text-underline-offset:3px}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.btn{font:inherit;font-weight:600;border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:10px;padding:11px 18px;text-decoration:none;cursor:pointer}
+.btn.alt{background:transparent;color:var(--ink)}
+.btn:focus-visible,a:focus-visible,pre:focus-visible{outline:3px solid #7aa7e8;outline-offset:2px}
+.who{display:inline-block;font-size:13px;font-weight:600;border-radius:6px;padding:2px 9px;color:#fff;white-space:nowrap}
+.who.api{background:var(--api)}.who.andco{background:var(--andco)}.who.app{background:var(--app)}.who.per{background:#475569}
+.flow{list-style:none;margin:14px 0 0;padding:0}
+.step{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:36px;padding:26px 0;align-items:start}
+.step+.step{border-top:1px dashed var(--line)}
+.say p{color:var(--soft);font-size:16px;margin:0}
+figure{margin:0}figure img{max-width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:12px;background:#fff}
+.calls{list-style:none;counter-reset:c;padding:0;margin:20px 0 0;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.calls li{counter-increment:c;display:grid;grid-template-columns:26px minmax(0,290px) minmax(0,1fr);gap:14px;padding:13px 18px;align-items:center}
+.calls li+li{border-top:1px solid var(--line)}.calls li::before{content:counter(c);color:var(--soft)}
+.table{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card);margin:18px 0}
+table{border-collapse:collapse;width:100%;font-size:16px}th,td{text-align:left;padding:12px 16px;vertical-align:top}
+th{font-size:14px;color:var(--soft);font-weight:600}tr+tr td,thead+tbody tr td{border-top:1px solid var(--line)}
+code{font:.9em ui-monospace,SFMono-Regular,Menlo,monospace}
+pre{font:14.5px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin:16px 0;overflow-x:auto}
+pre.wrap{white-space:pre-wrap;overflow-wrap:anywhere}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:32px}.two h3{margin-top:12px}ul{padding-left:20px;margin:8px 0}li{margin:4px 0}
+.warn{border:1px solid #e8c98f;background:#fff8ea;border-radius:12px;padding:16px 20px;margin:20px 0}.warn p{margin:0;max-width:none}
+footer{padding-top:28px;padding-bottom:64px;color:var(--soft);font-size:15px;border-top:1px solid var(--line)}
+@media(max-width:760px){.step,.two{grid-template-columns:minmax(0,1fr);gap:16px}.calls li{grid-template-columns:22px minmax(0,1fr)}.calls li>span:last-child{grid-column:2}header.top{padding-top:44px}}
+</style>
+</head>
+<body>
+<header class="top">
+<h1>Tu API del SII, con permisos de AndCo</h1>
+<p class="lead">Otras aplicaciones podrán pedir los datos del SII que tu servicio ya tiene, y cada persona o Empresa decide cuáles entrega. Aquí está el recorrido completo, con un ejemplo que funciona.</p>
+<p>El ejemplo es una referencia. Tú eliges el lenguaje, la plataforma, los endpoints y los permisos que tengan sentido para tus datos.</p>
+<div class="actions"><a class="btn" href="#prompt">Ir al prompt para tu código</a><a class="btn alt" href="https://github.com/plopez-haulmer/easysii">Ver el repositorio</a></div>
+</header>
+<main>
+
+<section id="quien">
+<h2>Quién hace qué</h2>
+<p>En el ejemplo hay dos aplicaciones de Empresas distintas. <strong>easySII</strong> ocupa el lugar de tu API: conecta con el SII y entrega datos. <strong>Demo App</strong> es una aplicación cualquiera que los quiere leer.</p>
+<ol class="calls">
+<li><span><span class="who app">App</span> → <span class="who andco">AndCo</span></span><span>Pide permiso para leer datos de tu API.</span></li>
+<li><span><span class="who per">Persona</span> → <span class="who andco">AndCo</span></span><span>Ve qué se pide, elige por quién y aprueba o rechaza.</span></li>
+<li><span><span class="who andco">AndCo</span> → <span class="who app">App</span></span><span>Le entrega un token que solo sirve para tu API.</span></li>
+<li><span><span class="who app">App</span> → <span class="who api">Tu API</span></span><span>Pide los datos con ese token.</span></li>
+<li><span><span class="who api">Tu API</span> → <span class="who andco">AndCo</span></span><span>Pregunta si el permiso sigue vigente y qué cubre.</span></li>
+<li><span><span class="who api">Tu API</span> → <span class="who app">App</span></span><span>Entrega solo lo que la persona aprobó.</span></li>
+</ol>
+</section>
+
+<section id="recorrido">
+<h2>El recorrido, en capturas</h2>
+<p>La etiqueta de cada paso dice en qué aplicación está la persona. Todos los datos son inventados.</p>
+
+<h3>Entrar a tu API y pedir una propiedad</h3>
+<ol class="flow"><li class="step">
+<div class="say"><span class="who api">Tu API</span><h4>Entra con su cuenta AndCo</h4><p>Tu servicio no necesita otra contraseña. Si ya tienes usuarios, esta puede ser una forma más de entrar.</p></div>
+<figure><img src="img/sii-login.webp" alt="easySII con el botón Iniciar sesión con AndCo" width="398" height="264" loading="lazy"></figure>
+</li>
+<li class="step">
+<div class="say"><span class="who andco">AndCo</span><h4>Aprueba que veas sus Empresas</h4><p>easySII pide la lista de Empresas de la persona, para saber de cuáles puede conectar el SII.</p></div>
+<figure><img src="img/sii-consent.webp" alt="Pantalla de AndCo para autorizar a easySII, que pide ver la lista de Empresas" width="610" height="795" loading="lazy"></figure>
+</li>
+<li class="step">
+<div class="say"><span class="who app">App que consume</span><h4>Otra aplicación pide los datos</h4><p>La persona elige si son suyos o de una Empresa, y qué propiedad comparte.</p></div>
+<figure><img src="img/demo-ask.webp" alt="Demo App pregunta de quién son los datos y qué propiedades" width="576" height="280" loading="lazy"></figure>
+</li>
+<li class="step">
+<div class="say"><span class="who andco">AndCo</span><h4>Lee qué se pide, y decide</h4><p>Los textos «Ver RUT, razón social…» y «Ver avalúo…» los escribe el dueño de la API al registrarla. En «Ver detalle técnico», <code>identifier</code> dice qué propiedad se pide.</p></div>
+<figure><img src="img/consent-one-open.webp" alt="Pantalla de AndCo para autorizar a Demo App, con dos permisos de easySII y su detalle técnico en JSON" width="610" height="1381" loading="lazy"></figure>
+</li></ol>
+
+<h3>Conectar el SII, si todavía falta</h3>
+<ol class="flow"><li class="step">
+<div class="say"><span class="who app">App que consume</span><h4>Hay permiso, pero falta la conexión</h4><p>Tu API responde <code>409</code> con un enlace. La aplicación lo muestra, en vez de un error sin salida.</p></div>
+<figure><img src="img/demo-sii-missing.webp" alt="Demo App avisa que falta conectar el SII y ofrece completarlo en easySII" width="576" height="261" loading="lazy"></figure>
+</li>
+<li class="step">
+<div class="say"><span class="who api">Tu API</span><h4>Conecta su RUT</h4><p>El enlace abre el formulario con el titular ya elegido. En el ejemplo, el SII es simulado y la clave no se guarda.</p></div>
+<figure><img src="img/sii-connect.webp" alt="Formulario de easySII para conectar con el SII: titular, RUT y clave" width="448" height="424" loading="lazy"></figure>
+</li>
+<li class="step">
+<div class="say"><span class="who app">App que consume</span><h4>Ve solo la propiedad que aprobó</h4><p>La persona tiene dos propiedades. Demo App recibe una; si pide la otra, tu API responde <code>403</code>.</p></div>
+<figure><img src="img/demo-one.webp" alt="Demo App muestra el contribuyente y una propiedad" width="576" height="285" loading="lazy"></figure>
+</li></ol>
+
+<h3>Lo mismo, por una Empresa</h3>
+<ol class="flow"><li class="step">
+<div class="say"><span class="who app">App que consume</span><h4>Pide todas las propiedades de una Empresa</h4><p>Es la misma solicitud, con otro titular y con <code>"*"</code> en vez de una propiedad.</p></div>
+<figure><img src="img/demo-ask-company.webp" alt="Demo App con las opciones De una Empresa y Todas" width="576" height="280" loading="lazy"></figure>
+</li>
+<li class="step">
+<div class="say"><span class="who andco">AndCo</span><h4>Elige la Empresa</h4><p>AndCo solo muestra las Empresas por las que esa persona puede autorizar aplicaciones.</p></div>
+<figure><img src="img/consent-company-pick.webp" alt="AndCo pide seleccionar una Empresa" width="760" height="450" loading="lazy"></figure>
+</li>
+<li class="step">
+<div class="say"><span class="who andco">AndCo</span><h4>Aprueba en nombre de la Empresa</h4><p>El detalle muestra <code>"identifier": "*"</code>: todas las propiedades.</p></div>
+<figure><img src="img/consent-company-all.webp" alt="Pantalla de AndCo para autorizar a Demo App en nombre de Acme SpA" width="610" height="1238" loading="lazy"></figure>
+</li>
+<li class="step">
+<div class="say"><span class="who api">Tu API</span><h4>Cada titular tiene su propio RUT</h4><p>La persona y su Empresa son conexiones separadas en tu servicio.</p></div>
+<figure><img src="img/sii-connected-both.webp" alt="easySII con dos conexiones: la persona y Acme SpA, cada una con su RUT" width="576" height="348" loading="lazy"></figure>
+</li>
+<li class="step">
+<div class="say"><span class="who app">App que consume</span><h4>Recibe los datos de la Empresa</h4><p>Ahora llegan las dos propiedades, con el RUT de la Empresa.</p></div>
+<figure><img src="img/demo-company-all.webp" alt="Demo App muestra dos propiedades de la Empresa" width="576" height="373" loading="lazy"></figure>
+</li></ol>
+
+<h3>Rechazar y quitar el acceso</h3>
+<ol class="flow"><li class="step">
+<div class="say"><span class="who app">App que consume</span><h4>La persona rechaza</h4><p>Vuelve a la aplicación con un aviso. Lo que había aprobado antes sigue igual.</p></div>
+<figure><img src="img/demo-refused.webp" alt="Demo App avisa que no se aprobó el permiso" width="576" height="437" loading="lazy"></figure>
+</li>
+<li class="step">
+<div class="say"><span class="who andco">AndCo</span><h4>La persona revoca</h4><p>Lo hace en AndCo cuando quiera, sin pedírselo a nadie.</p></div>
+<figure><img src="img/andco-revoke.webp" alt="AndCo pide confirmar la revocación de la conexión" width="500" height="220" loading="lazy"></figure>
+</li>
+<li class="step">
+<div class="say"><span class="who app">App que consume</span><h4>El acceso termina</h4><p>Tu API consulta el permiso en cada solicitud, así que la siguiente ya no recibe datos.</p></div>
+<figure><img src="img/demo-ended.webp" alt="Demo App avisa que ya no tiene acceso a easySII" width="576" height="344" loading="lazy"></figure>
+</li></ol>
+</section>
+
+<section id="permisos">
+<h2>Los permisos del ejemplo</h2>
+<p>Hay dos formas de permiso, y la diferencia es una pregunta: <strong>¿la persona debe elegir cuál?</strong></p>
+<ul>
+<li><strong>Sí:</strong> un detalle, que lleva <code>identifier</code>. Por ejemplo, una propiedad.</li>
+<li><strong>No:</strong> un scope, que es solo un nombre. Por ejemplo, saber si el SII está conectado.</li>
+</ul>
+<div class="table"><table>
+<thead><tr><th>Permiso</th><th>Forma</th><th>Lo que lee la persona</th><th>En el ejemplo</th></tr></thead>
+<tbody>
+<tr><td><code>taxpayer</code>, <code>read</code></td><td>Detalle</td><td>Ver RUT, razón social, giros e inicio de actividades</td><td><code>GET /api/taxpayer</code></td></tr>
+<tr><td><code>real_estate</code>, <code>read</code></td><td>Detalle con <code>identifier</code></td><td>Ver avalúo, dirección y contribuciones</td><td><code>GET /api/real-estate/{rol}</code></td></tr>
+<tr><td><code>sii.status</code></td><td>Scope</td><td>Saber si la conexión con el SII está activa</td><td>Solo registrado</td></tr>
+<tr><td><code>sii.properties.status</code></td><td>Scope</td><td>Saber si hay propiedades disponibles</td><td>Solo registrado</td></tr>
+<tr><td><code>real_estate.list</code></td><td>Scope</td><td>Listar tus propiedades</td><td>Solo registrado</td></tr>
+</tbody></table></div>
+<p><code>taxpayer</code> no lleva <code>identifier</code>, porque cada titular tiene un solo contribuyente. Es un detalle para poder decir si es de la persona o de una Empresa.</p>
+<p>Así pide Demo App una propiedad de una Empresa:</p>
+<pre>{
+  "type": "real_estate",
+  "actions": ["read"],
+  "identifier": "13101-00123-045",
+  "locations": ["https://easysii.localhost/api"],
+  "subject": { "type": "organization" }
+}</pre>
+<div class="warn"><p><strong>Tu API debe comparar <code>identifier</code> con lo que se pide.</strong> AndCo lo muestra a la persona, pero ni AndCo ni <code>protect()</code> del SDK lo comparan. Sin esa línea, el permiso para una propiedad abre todas.</p></div>
+<pre>detail.identifier === "*" || detail.identifier === rol</pre>
+</section>
+
+<section id="decides">
+<h2>Qué decides tú</h2>
+<div class="two">
+<div><h3>Tuyo</h3><ul>
+<li>El lenguaje, la plataforma y la base de datos.</li>
+<li>Qué datos entregas y por qué endpoints.</li>
+<li>Los nombres de los permisos y el texto que lee la persona.</li>
+<li>Cómo se conecta el SII, y si reutilizas las conexiones que ya tienes.</li>
+</ul></div>
+<div><h3>Fijo</h3><ul>
+<li>El token se comprueba en cada solicitud, y debe ser para tu API.</li>
+<li>El permiso se consulta en AndCo, porque se puede revocar.</li>
+<li>El titular sale del permiso, nunca de un parámetro.</li>
+<li>La dirección que registras para tu API usa <code>https</code> y no cambia después.</li>
+</ul></div>
+</div>
+<h3>La decisión con más riesgo: unir la Empresa con su RUT</h3>
+<p>El permiso dice «Empresa 42», y tu servicio conoce RUT. Hay dos formas de unirlos:</p>
+<div class="table"><table>
+<thead><tr><th>Forma</th><th>A favor</th><th>Cuidado</th></tr></thead>
+<tbody>
+<tr><td>La persona conecta el RUT en tu aplicación, como en easySII</td><td>Sirve con las claves o conexiones que ya tienes</td><td>Comprueba que el RUT es de esa Empresa. Si alguien une Acme con el RUT de Beta, una aplicación autorizada por Acme leerá datos de Beta.</td></tr>
+<tr><td>Tu API lee el RUT desde AndCo, con el permiso <code>identity</code></td><td>Nadie escribe el RUT</td><td>La persona aprueba un permiso más, y la Empresa debe tener su RUT en AndCo.</td></tr>
+</tbody></table></div>
+<p>El ejemplo usa la primera y no hace esa comprobación, porque sus datos son inventados.</p>
+</section>
+
+<section id="registrar">
+<h2>Registrar tu API en AndCo</h2>
+<ol class="flow"><li class="step">
+<div class="say"><span class="who andco">AndCo</span><h4>Registra la API y sus permisos</h4><p>En el Proyecto de tu Empresa: «Configuración del proyecto» → «Resource Servers». Escribe la dirección, los scopes y los tipos de detalle («Tipos RAR»). Mientras es privada, solo la usan los Proyectos de tu misma Empresa, así que puedes probarla. Para ofrecerla a otras, pulsa «Enviar a revisión». Una vez publicada, no se edita.</p></div>
+<figure><img src="img/andco-api.webp" alt="Página de AndCo con la API easySII publicada, sus scopes y sus tipos RAR" width="820" height="820" loading="lazy"></figure>
+</li>
+<li class="step">
+<div class="say"><span class="who andco">AndCo</span><h4>Quien consume agrega tus permisos</h4><p>La otra Empresa los agrega en su Proyecto, en «Configuración del proyecto» → «Permisos». La página trae un texto para que una IA escriba el JSON.</p></div>
+<figure><img src="img/andco-permissions.webp" alt="Página Permisos de AndCo, con un texto para la IA y un campo para pegar el JSON" width="915" height="1120" loading="lazy"></figure>
+</li></ol>
+</section>
+
+<section id="prompt">
+<h2>Un prompt para empezar en tu código</h2>
+<p>Ábrelo con tu IA dentro del repositorio de tu servicio. Primero lee tu código y propone un plan; no programa hasta que lo apruebes.</p>
+<div class="actions"><button class="btn" type="button" id="copy">Copiar el prompt</button><span id="copied" role="status"></span></div>
+<pre class="wrap" id="text">Quiero que este servicio entregue datos del SII a otras aplicaciones, con el permiso de cada persona o Empresa, a través de AndCo.
+
+Referencia, no plantilla: https://github.com/plopez-haulmer/easysii
+Mira cómo resuelve el problema. No copies su lenguaje, rutas, permisos ni base de datos.
+Archivos que conviene leer: README.md, apps/easysii/lib/api.ts, apps/easysii/app/api/ y apps/easysii/lib/connections.ts.
+
+Primero, sin programar:
+1. Lee este código. Lista qué datos del SII entrega hoy, por qué rutas, y cómo sabe de quién son.
+2. Propón los permisos. Si la persona debe elegir cuál (por ejemplo, una propiedad), usa un detalle con identifier. Si no, usa un scope. Escribe el texto que ella leerá antes de aprobar.
+3. Propón los endpoints y qué permiso exige cada uno.
+4. Pregúntame cómo unir la persona o Empresa de AndCo con su RUT:
+   a) la persona lo conecta en nuestra aplicación, y comprobamos que ese RUT es suyo o de esa Empresa;
+   b) nuestra API lo lee desde AndCo, con el permiso identity (read).
+5. Muéstrame el plan y espera mi «ok» antes de cambiar archivos.
+
+Reglas que no cambian:
+- Cada solicitud comprueba el token, que sea para nuestra API, y que el permiso siga vigente en AndCo.
+- Nuestra API compara identifier con lo que se pide. Ni AndCo ni protect() lo hacen.
+- El dueño de los datos sale del permiso (holder), nunca de un parámetro de quien llama.
+- La clave del SII no se escribe en logs ni se envía a la aplicación que consume.
+- Si falta la conexión con el SII, responde algo que la aplicación pueda resolver, como un 409 con el enlace para conectarla.
+
+Tests mínimos: sin token, 401; con permiso para otra propiedad, 403; con permiso revocado, 401; una Empresa nunca recibe datos de otra.
+
+SDK: @andco/sdk (TypeScript, en npm). Si este servicio usa otro lenguaje, lee cómo protect() hace estas comprobaciones en ese paquete y propón el equivalente.</pre>
+</section>
+
+<section id="enlaces">
+<h2>Enlaces</h2>
+<ul>
+<li><a href="https://github.com/plopez-haulmer/easysii">Repositorio del ejemplo</a>: las dos aplicaciones, y en el README cómo correrlas y registrarlas.</li>
+<li><a href="https://github.com/plopez-haulmer/easysii/blob/main/apps/easysii/app/api/real-estate/%5Brol%5D/route.ts">El endpoint que compara <code>identifier</code></a>, el archivo más útil para leer primero.</li>
+<li><a href="https://www.npmjs.com/package/@andco/sdk"><code>@andco/sdk</code></a> en npm, con <code>protect()</code> para tu API.</li>
+</ul>
+<h3>Para probar tu API</h3>
+<p>Adapta Demo App, en <code>apps/consumer</code>: cambia la dirección de la API y los permisos que pide.</p>
+</section>
+</main>
+<footer><p>El SII de este ejemplo es simulado: los datos son inventados e iguales para todos. El proyecto no tiene relación con el Servicio de Impuestos Internos; su logo solo identifica el origen de los datos simulados. No escribas una clave real.</p></footer>
+<script>
+document.getElementById("copy").addEventListener("click", async () => {
+  const status = document.getElementById("copied");
+  const text = document.getElementById("text");
+  try {
+    await navigator.clipboard.writeText(text.textContent);
+    status.textContent = "Copiado";
+  } catch {
+    getSelection().selectAllChildren(text);
+    status.textContent = "Quedó seleccionado: cópialo con tu teclado";
+  }
+});
+</script>
+</body>
+</html>

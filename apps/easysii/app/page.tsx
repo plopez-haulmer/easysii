@@ -1,7 +1,11 @@
+import Image from "next/image";
+import logo from "./icon.png";
+
 export default async function SignInPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const { error } = await searchParams;
   return (
     <main className="mx-auto max-w-md p-6 text-center">
+      <Image src={logo} alt="" width={64} height={64} className="mx-auto mb-4 rounded-xl" />
       <h1 className="mb-4 text-2xl font-semibold">easySII</h1>
       <p className="mb-6">Conecta tus datos del SII con otras aplicaciones.</p>
       {error && (

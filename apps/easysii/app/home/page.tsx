@@ -1,15 +1,20 @@
+import Image from "next/image";
 import Link from "next/link";
 import { disconnectSii } from "~/app/connect/actions";
 import { findConnection } from "~/lib/connections";
 import { viewer } from "~/lib/session";
 import { READ_SII } from "~/lib/sii";
+import logo from "../icon.png";
 
 export default async function HomePage() {
   const { name, holders, companiesUnread } = await viewer();
   return (
     <main className="mx-auto max-w-xl p-6">
       <header className="mb-6 flex items-center justify-between">
-        <h1 className="text-xl font-semibold">easySII</h1>
+        <h1 className="flex items-center gap-2 text-xl font-semibold">
+          <Image src={logo} alt="" width={32} height={32} className="rounded-md" />
+          easySII
+        </h1>
         <form action="/logout" method="post" className="text-sm">
           {name} ·{" "}
           <button type="submit" className="underline">

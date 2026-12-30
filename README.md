@@ -7,11 +7,13 @@ apps/easysii    Project "easySII"    the Resource Server and its screens
 apps/consumer   Project "Demo App"   an application of another Company
 ```
 
-> The SII is simulated: the data is invented and the same for everybody. This project has no relation with the Servicio de Impuestos Internos. Never type a real password.
+Do you already have a service with SII data? Start with the [guide with screenshots and a prompt for your AI](https://plopez-haulmer.github.io/easysii/) (in Spanish).
+
+> The SII is simulated: the data is invented and the same for everybody. This project has no relation with the Servicio de Impuestos Internos, whose logo identifies the source of the simulated data. Never type a real password.
 
 ## Run it
 
-Needs Node 26, pnpm 12 and an AndCo to register the two applications in. The defaults are those of a local AndCo, which only its team can run.
+Needs Node 26, pnpm 12 and an AndCo to register the two applications in.
 
 ```bash
 pnpm install
@@ -20,7 +22,12 @@ cp apps/consumer/.env.example apps/consumer/.env.local
 # In each .env.local: BETTER_AUTH_SECRET now; the client and its secret after you register them below.
 ```
 
-`ANDCO_AUTH_ENDPOINT` and `ANDCO_API_ENDPOINT` default to `https://auth.localhost/auth/v1` and `https://bank.localhost`. Set both to the addresses of the AndCo that you use.
+In both files, set the addresses of AndCo. Without them, the applications look for a local AndCo, which only its team can run.
+
+```bash
+ANDCO_AUTH_ENDPOINT=https://auth.andco.com/auth/v1
+ANDCO_API_ENDPOINT=https://api.andco.com
+```
 
 Pick one way to run both applications:
 
@@ -141,7 +148,18 @@ http://localhost:3001/api/auth/callback/andco
 
 ### 6. The permissions of Demo App
 
-Demo App must have `taxpayer` and `real_estate` of easySII in the list of what its Project may ask for. AndCo has no screen for the API of another Company yet, so ask the AndCo team to add them.
+In the Project «Demo App»: «Configuración del proyecto» → «Permisos». The page has a text for your AI, which knows the id of each API, and a field for the JSON. Add easySII to `resource_servers` and keep what is there:
+
+```json
+{
+  "resource_server_id": "<id of easySII>",
+  "scopes": [],
+  "authorization_details": [
+    { "type": "taxpayer", "actions": ["read"], "policy": { "subject_types": ["profile", "organization"] } },
+    { "type": "real_estate", "actions": ["read"], "policy": { "subject_types": ["profile", "organization"] } }
+  ]
+}
+```
 
 ## Try it
 

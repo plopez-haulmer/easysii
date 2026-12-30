@@ -1,9 +1,11 @@
 import { headers } from "next/headers";
+import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { andcoAuth, auth } from "~/lib/auth";
 import { ROLS } from "~/lib/config";
 import { readEasySii } from "~/lib/easysii";
+import logo from "../icon.png";
 
 const BUTTON = "inline-block rounded bg-slate-900 px-4 py-2 text-white";
 
@@ -23,7 +25,10 @@ export default async function HomePage({
   return (
     <main className="mx-auto max-w-xl p-6">
       <header className="mb-6 flex items-center justify-between">
-        <h1 className="text-xl font-semibold">Demo App</h1>
+        <h1 className="flex items-center gap-2 text-xl font-semibold">
+          <Image src={logo} alt="" width={32} height={32} className="rounded-md" />
+          Demo App
+        </h1>
         <form action="/logout" method="post" className="text-sm">
           {session.user.name} ·{" "}
           <button type="submit" className="underline">
