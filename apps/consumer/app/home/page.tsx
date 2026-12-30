@@ -3,7 +3,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { andcoAuth, auth } from "~/lib/auth";
-import { ROLS } from "~/lib/config";
 import { readEasySii } from "~/lib/easysii";
 import logo from "../icon.png";
 
@@ -64,7 +63,7 @@ export default async function HomePage({
           <fieldset>
             <legend className="mb-1 font-medium">¿Qué propiedades?</legend>
             <label className="mr-6">
-              <input type="radio" name="property" value="one" defaultChecked /> {ROLS[0]}
+              <input type="radio" name="property" value="one" defaultChecked /> Solo una
             </label>
             <label>
               <input type="radio" name="property" value="all" /> Todas
