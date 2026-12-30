@@ -28,6 +28,7 @@ beforeAll(async () => {
   andco.people.set("code-beni", { id: BENI, name: "Beni Soto" });
   andco.companies.set(ANA, [ACME, BETA]);
   andco.companies.set(BENI, [ACME]);
+  andco.ruts.set(ANA, "123456785");
   const { getMigrations } = await import("better-auth/db/migration");
   await (await getMigrations(auth.options)).runMigrations();
 });
@@ -66,7 +67,16 @@ it("sends a person without a session back to the sign-in", async () => {
 it("lists the person and their Companies after the sign-in with AndCo", async () => {
   await signIn("code-ana");
   const page = await home();
-  for (const text of ["Ana Pérez", "Tú", "Acme SpA", "Beta Ltda", "Sin conexión con el SII"]) {
+  expect(JSON.parse(andco.seen.details)).toContainEqual(
+    expect.objectContaining({ type: "identity", actions: ["read"], subject: { type: "profile" } }),
+  );
+  for (const text of [
+    "Ana Pérez · 12.345.678-5",
+    "Tú · 12.345.678-5",
+    "Acme SpA",
+    "Beta Ltda",
+    "Sin conexión con el SII",
+  ]) {
     expect(page).toContain(text);
   }
 });
@@ -79,7 +89,7 @@ it("opens the form on the holder that the link names", async () => {
 });
 
 it("refuses a RUT with a wrong check digit, and an empty password", async () => {
-  expect(await connect("profile", "12.345.678-9")).toMatchObject({ error: expect.stringContaining("RUT") });
+  expect(await connect("organization:42", "76.543.210-9")).toMatchObject({ error: expect.stringContaining("RUT") });
   expect(await connect("profile", "12.345.678-5", "")).toMatchObject({ error: expect.stringContaining("clave") });
   expect(findConnection({ type: "profile", identifier: ANA })).toBeUndefined();
 });
@@ -89,7 +99,7 @@ it("connects the person and two Companies, and disconnects one without touching 
     vi.spyOn(console, level as "log").mockImplementation(() => {}),
   );
   for (const [subject, rut] of [
-    ["profile", "123456785"],
+    ["profile", "76.543.210-3"], // ignored: the RUT of the person comes from AndCo
     ["organization:42", "76.543.210-3"],
     ["organization:57", "76.000.001-9"],
   ] as const) {
@@ -123,6 +133,11 @@ it("refuses to connect or disconnect a Company that is not in the list of the pe
   expect(await connect("organization:57", "76.543.210-3")).toMatchObject({ error: expect.any(String) });
   await expect(disconnectSii(FORM({ subject: "organization:57" }))).rejects.toThrow("not a member");
   expect(findConnection({ type: "organization", identifier: "57" })).toEqual({ rut: "76.000.001-9" });
+});
+
+it("does not connect a person whose RUT AndCo does not give", async () => {
+  expect(await connect("profile", "12.345.678-5")).toMatchObject({ error: expect.stringContaining("RUT") });
+  expect(findConnection({ type: "profile", identifier: BENI })).toBeUndefined();
 });
 
 it("sends a person without a token of AndCo back to the sign-in", async () => {

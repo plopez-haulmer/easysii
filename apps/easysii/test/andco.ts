@@ -32,9 +32,11 @@ export async function fakeAndco() {
   /** The people of this AndCo by authorization code, and their Companies by Profile id. */
   const people = new Map<string, { id: string; name: string }>();
   const companies = new Map<string, { id: string; name: string }[]>();
+  /** Their RUT by Profile id, as AndCo stores it: no dots or hyphen. */
+  const ruts = new Map<string, string>();
   const directoryTokens = new Map<string, string>();
 
-  const seen = { state: "" };
+  const seen = { state: "", details: "" };
 
   vi.stubGlobal("fetch", async (input: string | URL | Request, init?: RequestInit) => {
     const request = new Request(input, init);
@@ -42,7 +44,9 @@ export async function fakeAndco() {
     const bearer = request.headers.get("Authorization")?.replace("Bearer ", "") ?? "";
     if (url.pathname.endsWith("/.well-known/jwks.json")) return Response.json({ keys: [jwk] });
     if (url.pathname.endsWith("/oauth/par")) {
-      seen.state = new URLSearchParams(await request.text()).get("state") ?? "";
+      const pushed = new URLSearchParams(await request.text());
+      seen.state = pushed.get("state") ?? "";
+      seen.details = pushed.get("authorization_details") ?? "";
       return Response.json({ request_uri: "urn:ietf:params:oauth:request_uri:test", expires_in: 60 }, { status: 201 });
     }
     if (url.pathname.endsWith("/oauth/token")) {
@@ -81,6 +85,18 @@ export async function fakeAndco() {
         pageInfo: { startCursor: null, endCursor: null, hasPreviousPage: false, hasNextPage: false },
       });
     }
+    const identities = /\/profiles\/([^/]+)\/identities$/.exec(url.pathname);
+    if (identities) {
+      if (directoryTokens.get(bearer) !== identities[1])
+        return Response.json({ error: "invalid_token" }, { status: 401 });
+      const rut = ruts.get(identities[1] ?? "");
+      const documents = [{ country: "PE", document_kind: "passport", document_value: "P1234567" }];
+      if (rut) documents.push({ country: "CL", document_kind: "nin", document_value: rut });
+      return Response.json({
+        edges: documents.map((node) => ({ cursor: node.document_value, node })),
+        pageInfo: { startCursor: null, endCursor: null, hasPreviousPage: false, hasNextPage: false },
+      });
+    }
     if (url.pathname.endsWith("/authorization")) {
       const grant = grants.get(bearer);
       return grant ? Response.json(grant) : Response.json({ error: "invalid_token" }, { status: 401 });
@@ -92,6 +108,7 @@ export async function fakeAndco() {
     seen,
     people,
     companies,
+    ruts,
     /** A token for easySII whose live Grant holds these details for this holder. */
     async token(holder: Holder, details: Record<string, unknown>[], audience = RESOURCE) {
       const token = await sign({ sub: "carrier", aud: audience });

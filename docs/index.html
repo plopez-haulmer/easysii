@@ -75,8 +75,8 @@ footer{padding-top:28px;padding-bottom:64px;color:var(--soft);font-size:15px;bor
 <figure><img src="img/sii-login.webp" alt="easySII con el botón Iniciar sesión con AndCo" width="398" height="264" loading="lazy"></figure>
 </li>
 <li class="step">
-<div class="say"><span class="who andco">AndCo</span><h4>Aprueba que veas sus Empresas</h4><p>easySII pide la lista de Empresas de la persona, para saber de cuáles puede conectar el SII.</p></div>
-<figure><img src="img/sii-consent.webp" alt="Pantalla de AndCo para autorizar a easySII, que pide ver la lista de Empresas" width="610" height="795" loading="lazy"></figure>
+<div class="say"><span class="who andco">AndCo</span><h4>Aprueba que veas su RUT y sus Empresas</h4><p>easySII pide la identidad de la persona, para tener su RUT sin que lo escriba, y la lista de sus Empresas, para saber de cuáles puede conectar el SII.</p></div>
+<figure><img src="img/sii-consent.webp" alt="Pantalla de AndCo para autorizar a easySII, que pide ver la identidad y la lista de Empresas" width="610" height="861" loading="lazy"></figure>
 </li>
 <li class="step">
 <div class="say"><span class="who app">App que consume</span><h4>Otra aplicación pide los datos</h4><p>La persona elige si son suyos o de una Empresa, y qué propiedad comparte.</p></div>
@@ -93,8 +93,8 @@ footer{padding-top:28px;padding-bottom:64px;color:var(--soft);font-size:15px;bor
 <figure><img src="img/demo-sii-missing.webp" alt="Demo App avisa que falta conectar el SII y ofrece completarlo en easySII" width="576" height="261" loading="lazy"></figure>
 </li>
 <li class="step">
-<div class="say"><span class="who api">Tu API</span><h4>Conecta su RUT</h4><p>El enlace abre el formulario con el titular ya elegido. En el ejemplo, el SII es simulado y la clave no se guarda.</p></div>
-<figure><img src="img/sii-connect.webp" alt="Formulario de easySII para conectar con el SII: titular, RUT y clave" width="448" height="424" loading="lazy"></figure>
+<div class="say"><span class="who api">Tu API</span><h4>Conecta el SII</h4><p>El enlace abre el formulario con el titular ya elegido. El RUT de la persona viene de AndCo; el de una Empresa se escribe. En el ejemplo, el SII es simulado y la clave no se guarda.</p></div>
+<figure><img src="img/sii-connect.webp" alt="Formulario de easySII para conectar con el SII: titular con su RUT, y clave" width="448" height="338" loading="lazy"></figure>
 </li>
 <li class="step">
 <div class="say"><span class="who app">App que consume</span><h4>Ve solo la propiedad que aprobó</h4><p>La persona tiene dos propiedades. Demo App recibe una; si pide la otra, tu API responde <code>403</code>.</p></div>
@@ -188,10 +188,10 @@ footer{padding-top:28px;padding-bottom:64px;color:var(--soft);font-size:15px;bor
 <div class="table"><table>
 <thead><tr><th>Forma</th><th>A favor</th><th>Cuidado</th></tr></thead>
 <tbody>
-<tr><td>La persona conecta el RUT en tu aplicación, como en easySII</td><td>Sirve con las claves o conexiones que ya tienes</td><td>Comprueba que el RUT es de esa Empresa. Si alguien une Acme con el RUT de Beta, una aplicación autorizada por Acme leerá datos de Beta.</td></tr>
-<tr><td>Tu API lee el RUT desde AndCo, con el permiso <code>identity</code></td><td>Nadie escribe el RUT</td><td>La persona aprueba un permiso más, y la Empresa debe tener su RUT en AndCo.</td></tr>
+<tr><td>La persona escribe el RUT en tu aplicación, como hace easySII con las Empresas</td><td>Sirve con las claves o conexiones que ya tienes</td><td>Comprueba que el RUT es de esa Empresa. Si alguien une Acme con el RUT de Beta, una aplicación autorizada por Acme leerá datos de Beta.</td></tr>
+<tr><td>Tu API lee el RUT desde AndCo, con el permiso <code>identity</code>, como hace easySII con la persona</td><td>Nadie escribe el RUT</td><td>La persona aprueba un permiso más, y la Empresa debe tener su RUT en AndCo.</td></tr>
 </tbody></table></div>
-<p>El ejemplo usa la primera y no hace esa comprobación, porque sus datos son inventados.</p>
+<p>Para las Empresas, el ejemplo no hace esa comprobación, porque sus datos son inventados.</p>
 </section>
 
 <section id="registrar">

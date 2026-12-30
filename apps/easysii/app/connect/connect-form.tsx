@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { type ConnectState, connectSii } from "./actions";
 
 const FIELD = "mt-1 w-full rounded border border-slate-300 px-3 py-2";
 
 export function ConnectForm({ options, subject }: { options: { value: string; label: string }[]; subject: string }) {
   const [state, action, pending] = useActionState<ConnectState, FormData>(connectSii, {});
+  const [chosen, setChosen] = useState(subject);
   return (
     <form action={action} className="space-y-4">
       {state.error && (
@@ -18,7 +19,13 @@ export function ConnectForm({ options, subject }: { options: { value: string; la
       <label className="block">
         ¿De quién?
         {/* The key makes the reset that React does after an action keep the choice. */}
-        <select key={state.subject} name="subject" defaultValue={state.subject ?? subject} className={FIELD}>
+        <select
+          key={state.subject}
+          name="subject"
+          defaultValue={state.subject ?? subject}
+          onChange={(event) => setChosen(event.target.value)}
+          className={FIELD}
+        >
           {options.map((option) => (
             <option key={option.value} value={option.value}>
               {option.label}
@@ -26,10 +33,13 @@ export function ConnectForm({ options, subject }: { options: { value: string; la
           ))}
         </select>
       </label>
-      <label className="block">
-        RUT
-        <input name="rut" required defaultValue={state.rut} placeholder="76.543.210-3" className={FIELD} />
-      </label>
+      {/* The RUT of the person comes from AndCo, never from the form. */}
+      {chosen !== "profile" && (
+        <label className="block">
+          RUT
+          <input name="rut" required defaultValue={state.rut} placeholder="76.543.210-3" className={FIELD} />
+        </label>
+      )}
       <label className="block">
         Clave SII
         <input name="password" type="password" required autoComplete="off" className={FIELD} />

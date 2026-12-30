@@ -2,7 +2,7 @@ import { AndcoData } from "@andco/sdk";
 import { andcoAuth, auth } from "~/lib/auth";
 import { APP_ORIGIN } from "~/lib/config";
 
-/** Signs in with AndCo and, in the same consent, asks for the list of Companies of the person. */
+/** Signs in with AndCo and, in the same consent, asks for the RUT of the person and the list of their Companies. */
 export async function GET(request: Request) {
   try {
     const { url, cookies } = await andcoAuth.createAuthorizationURL({
@@ -11,6 +11,7 @@ export async function GET(request: Request) {
       callbackURL: "/home",
       errorCallbackURL: "/?error=login",
       authorizations: [
+        new AndcoData().identities.authorization({ actions: ["read"], subject: { type: "profile" } }),
         new AndcoData().organizations.authorization({ actions: ["list"], subject: { type: "profile" } }),
       ],
     });

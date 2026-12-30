@@ -7,7 +7,7 @@ import { READ_SII } from "~/lib/sii";
 import logo from "../icon.png";
 
 export default async function HomePage() {
-  const { name, holders, companiesUnread } = await viewer();
+  const { name, rut, holders, companiesUnread } = await viewer();
   return (
     <main className="mx-auto max-w-xl p-6">
       <header className="mb-6 flex items-center justify-between">
@@ -16,7 +16,7 @@ export default async function HomePage() {
           easySII
         </h1>
         <form action="/logout" method="post" className="text-sm">
-          {name} ·{" "}
+          {rut ? `${name} · ${rut}` : name} ·{" "}
           <button type="submit" className="underline">
             Salir
           </button>
@@ -40,7 +40,7 @@ export default async function HomePage() {
               {sii ? (
                 <>
                   <p className="flex justify-between">
-                    <span>{sii.taxpayer.rut}</span>
+                    <span>{!label.includes(sii.taxpayer.rut) && sii.taxpayer.rut}</span>
                     <span className="text-green-700">● Conectado</span>
                   </p>
                   <p className="text-sm text-slate-600">

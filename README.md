@@ -60,10 +60,10 @@ http://localhost:3000/api/auth/callback/andco
 
 Download the `.env` and copy `ANDCO_CLIENT_ID` and `ANDCO_CLIENT_SECRET` to `apps/easysii/.env.local`.
 
-easySII also lists the Companies of the person, and the wizard did not ask for that. Without this step the sign-in fails with `authorization_details_not_allowed`. Open this link on your AndCo, with your client id, check «Consultar la lista de tus Empresas» and save:
+easySII also reads the RUT of the person and lists their Companies, and the wizard did not ask for that. Without this step the sign-in fails with `authorization_details_not_allowed`. Open this link on your AndCo, with your client id, check «Consultar la identidad (nombre y documento)» and «Consultar la lista de tus Empresas», and save:
 
 ```text
-/wizard/credential?client_id=<client id of easySII>&permission=email&permission=profile&permission=organization:list
+/wizard/credential?client_id=<client id of easySII>&permission=email&permission=profile&permission=identity:read&permission=organization:list
 ```
 
 ### 3. The API of easySII
@@ -164,7 +164,7 @@ In the Project «Demo App»: «Configuración del proyecto» → «Permisos». T
 ## Try it
 
 1. Sign in to Demo App, keep «Míos» and one property, press «Conectar con easySII» and approve. «Ver detalle técnico» shows the request.
-2. Demo App says «Falta conectar el SII». Follow the link: the form opens on the holder of the consent. If easySII asks you to sign in first, it goes to its home instead, so press «Conectar» next to that holder. Write a RUT with a right check digit (`12.345.678-5`) and any password.
+2. Demo App says «Falta conectar el SII». Follow the link: the form opens on the holder of the consent. If easySII asks you to sign in first, it goes to its home instead, so press «Conectar» next to that holder. Your RUT comes from AndCo, so your account needs one. For a Company, write a RUT with a right check digit (`76.543.210-3`). Use any made-up password.
 3. Back in Demo App, the data appears. «Cambiar permisos» asks again, with the full list: choose «Todas», or «De una Empresa».
 4. Revoke Demo App in AndCo («Configuración personal» → «Apps autorizadas», or «Aplicaciones» of the Company). Demo App says that its access ended.
 

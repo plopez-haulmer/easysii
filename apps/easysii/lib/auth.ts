@@ -16,6 +16,6 @@ export const auth = betterAuth({
     process.env.NEXT_PHASE === "phase-production-build"
       ? "only-to-build-never-signs-anything-0123456789"
       : process.env.BETTER_AUTH_SECRET,
-  // `andcoTokens()` keeps the token of the AndCo API, which lists the Companies of the person.
+  // `andcoTokens()` keeps the token of the AndCo API, which gives the RUT of the person and lists their Companies.
   plugins: [genericOAuth({ config: [andcoAuth] }), andcoTokens({ provider: andcoAuth })],
 });
