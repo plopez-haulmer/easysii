@@ -11,6 +11,38 @@ Do you already have a service with SII data? Start with the [guide with screensh
 
 > The SII is simulated: the data is invented and the same for everybody. This project has no relation with the Servicio de Impuestos Internos, whose logo identifies the source of the simulated data. Never type a real password.
 
+## A prompt for your own service
+
+Open your AI in the repository of your service and paste this. It reads your code and proposes a plan before it changes anything.
+
+```text
+Quiero que este servicio entregue datos del SII a otras aplicaciones, con el permiso de cada persona o Empresa, a través de AndCo.
+
+Referencia, no plantilla: https://github.com/plopez-haulmer/easysii
+Mira cómo resuelve el problema. No copies su lenguaje, rutas, permisos ni base de datos.
+Archivos que conviene leer: README.md, apps/easysii/lib/api.ts, apps/easysii/app/api/ y apps/easysii/lib/connections.ts.
+
+Primero, sin programar:
+1. Lee este código. Lista qué datos del SII entrega hoy, por qué rutas, y cómo sabe de quién son.
+2. Propón los permisos. Si la persona debe elegir cuál (por ejemplo, una propiedad), usa un detalle con identifier. Si no, usa un scope. Escribe el texto que ella leerá antes de aprobar.
+3. Propón los endpoints y qué permiso exige cada uno.
+4. Pregúntame cómo unir la persona o Empresa de AndCo con su RUT:
+   a) la persona lo conecta en nuestra aplicación, y comprobamos que ese RUT es suyo o de esa Empresa;
+   b) nuestra API lo lee desde AndCo, con el permiso identity (read).
+5. Muéstrame el plan y espera mi «ok» antes de cambiar archivos.
+
+Reglas que no cambian:
+- Cada solicitud comprueba el token, que sea para nuestra API, y que el permiso siga vigente en AndCo.
+- Nuestra API compara identifier con lo que se pide. Ni AndCo ni protect() lo hacen.
+- El dueño de los datos sale del permiso (holder), nunca de un parámetro de quien llama.
+- La clave del SII no se escribe en logs ni se envía a la aplicación que consume.
+- Si falta la conexión con el SII, responde algo que la aplicación pueda resolver, como un 409 con el enlace para conectarla.
+
+Tests mínimos: sin token, 401; con permiso para otra propiedad, 403; con permiso revocado, 401; una Empresa nunca recibe datos de otra.
+
+SDK: @andco/sdk (TypeScript, en npm). Si este servicio usa otro lenguaje, lee cómo protect() hace estas comprobaciones en ese paquete y propón el equivalente.
+```
+
 ## Run it
 
 Needs Node 26, pnpm 12 and an AndCo to register the two applications in.
