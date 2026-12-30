@@ -1,14 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { useActionState } from "react";
 import { type ConnectState, connectSii } from "./actions";
 
 const FIELD = "mt-1 w-full rounded border border-slate-300 px-3 py-2";
 
-export function ConnectForm({ options, subject }: { options: { value: string; label: string }[]; subject: string }) {
+export function ConnectForm({ label, subject }: { label: string; subject: string }) {
   const [state, action, pending] = useActionState<ConnectState, FormData>(connectSii, {});
-  const [chosen, setChosen] = useState(subject);
   return (
     <form action={action} className="space-y-4">
       {state.error && (
@@ -16,25 +15,13 @@ export function ConnectForm({ options, subject }: { options: { value: string; la
           {state.error}
         </p>
       )}
-      <label className="block">
+      <div>
         ¿De quién?
-        {/* The key makes the reset that React does after an action keep the choice. */}
-        <select
-          key={state.subject}
-          name="subject"
-          defaultValue={state.subject ?? subject}
-          onChange={(event) => setChosen(event.target.value)}
-          className={FIELD}
-        >
-          {options.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
-      </label>
+        <p className="mt-1 font-medium">{label}</p>
+        <input type="hidden" name="subject" value={subject} />
+      </div>
       {/* The RUT of the person comes from AndCo, never from the form. */}
-      {chosen !== "profile" && (
+      {subject !== "profile" && (
         <label className="block">
           RUT
           <input name="rut" required defaultValue={state.rut} placeholder="76.543.210-3" className={FIELD} />

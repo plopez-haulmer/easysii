@@ -6,11 +6,11 @@ import { FORMAT_RUT } from "~/lib/rut";
 import { ownSubject, viewer } from "~/lib/session";
 
 /** What the form shows again after a refusal. The password is never part of it. */
-export type ConnectState = { error?: string; subject?: string; rut?: string };
+export type ConnectState = { error?: string; rut?: string };
 
 export async function connectSii(_previous: ConnectState, form: FormData): Promise<ConnectState> {
   const subject = await ownSubject(form.get("subject"));
-  const typed = { subject: String(form.get("subject") ?? ""), rut: String(form.get("rut") ?? "") };
+  const typed = { rut: String(form.get("rut") ?? "") };
   if (!subject) return { ...typed, error: "No pudimos confirmar en AndCo que eres parte de esa Empresa." };
 
   let rut: string | null;

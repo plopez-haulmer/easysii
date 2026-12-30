@@ -85,7 +85,9 @@ it("opens the form on the holder that the link names", async () => {
   const page = renderToStaticMarkup(
     await ConnectPage({ searchParams: Promise.resolve({ subject: "organization:42" }) }),
   );
-  expect(page).toContain('<option value="organization:42" selected="">Acme SpA</option>');
+  expect(page).toContain('name="subject" value="organization:42"');
+  expect(page).toContain("Acme SpA");
+  expect(page).not.toContain("Beta Ltda");
 });
 
 it("refuses a RUT with a wrong check digit, and an empty password", async () => {
