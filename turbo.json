@@ -1,0 +1,13 @@
+{
+  "$schema": "https://turborepo.dev/schema.json",
+  "globalPassThroughEnv": ["NODE_OPTIONS", "PORTLESS", "PORTLESS_*"],
+  "tasks": {
+    "build": {
+      "env": ["ANDCO_*", "APP_ORIGIN", "BETTER_AUTH_SECRET", "DATABASE_FILE", "EASYSII_*"],
+      "outputs": [".next/**", "!.next/cache/**"]
+    },
+    "check-types": {},
+    "test": {},
+    "dev": { "cache": false, "persistent": true }
+  }
+}

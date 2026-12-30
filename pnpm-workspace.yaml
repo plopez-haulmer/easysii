@@ -1,0 +1,5 @@
+packages:
+  - apps/*
+
+# Install no version younger than a week (in minutes), so a compromised release has time to be yanked.
+minimumReleaseAge: 10080
